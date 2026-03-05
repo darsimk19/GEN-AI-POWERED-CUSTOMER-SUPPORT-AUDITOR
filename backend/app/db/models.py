@@ -1,0 +1,42 @@
+"""SQLAlchemy database models."""
+from datetime import datetime
+from typing import Optional
+
+from sqlalchemy import Column, Integer, String, Float, DateTime, Index
+from app.db.database import Base
+
+
+class Transcript(Base):
+    """Transcript model for storing customer support interactions."""
+    __tablename__ = "transcripts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    text = Column(String, nullable=False)
+    empathy = Column(Float, default=0.0, index=True)
+    compliance = Column(Float, default=0.0, index=True)
+    resolution = Column(Float, default=0.0, index=True)
+    overall = Column(Float, default=0.0, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    filename = Column(String, nullable=True)
+
+    # Composite index for common queries
+    __table_args__ = (
+        Index('idx_transcripts_created_overall', 'created_at', 'overall'),
+    )
+
+    def __repr__(self):
+        return f"<Transcript(id={self.id}, empathy={self.empathy}, overall={self.overall})>"
+
+
+class User(Base):
+    """User model for authentication."""
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, unique=True, nullable=False, index=True)
+    hashed_password = Column(String, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    is_active = Column(Integer, default=1)
+
+    def __repr__(self):
+        return f"<User(id={self.id}, username={self.username})>"
