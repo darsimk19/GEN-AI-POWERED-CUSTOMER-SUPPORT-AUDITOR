@@ -4,6 +4,9 @@ const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: '📊' },
   { path: '/upload', label: 'Upload', icon: '📤' },
   { path: '/reports', label: 'Reports', icon: '📋' },
+  { path: '/sprints', label: 'Sprints', icon: '🏃' },
+  { path: '/backlog', label: 'Backlog', icon: '📝' },
+  { path: '/tickets', label: 'Tickets', icon: '🎫' },
 ]
 
 function Sidebar() {
