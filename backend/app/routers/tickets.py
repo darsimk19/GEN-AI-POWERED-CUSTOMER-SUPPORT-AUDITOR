@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.db.models import Task
+from app.db.models import Task as TaskModel
 from app.schemas.agile import TaskCreate, TaskUpdate, Task
 
 router = APIRouter()
@@ -21,16 +21,16 @@ def get_tasks(
     db: Session = Depends(get_db)
 ):
     """Get all tasks with optional filtering."""
-    query = db.query(Task)
+    query = db.query(TaskModel)
     
     if status:
-        query = query.filter(Task.status == status)
+        query = query.filter(TaskModel.status == status)
     if priority:
-        query = query.filter(Task.priority == priority)
+        query = query.filter(TaskModel.priority == priority)
     if assignee:
-        query = query.filter(Task.assignee == assignee)
+        query = query.filter(TaskModel.assignee == assignee)
     if backlog_item_id is not None:
-        query = query.filter(Task.backlog_item_id == backlog_item_id)
+        query = query.filter(TaskModel.backlog_item_id == backlog_item_id)
     
     tasks = query.offset(skip).limit(limit).all()
     return tasks

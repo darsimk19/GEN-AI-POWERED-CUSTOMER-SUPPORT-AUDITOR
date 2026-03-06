@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.db.models import Epic, BacklogItem
+from app.db.models import Epic as EpicModel, BacklogItem as BacklogItemModel
 from app.schemas.agile import (
     EpicCreate, EpicUpdate, Epic,
     BacklogItemCreate, BacklogItemUpdate, BacklogItem
@@ -17,7 +17,7 @@ router = APIRouter()
 @router.get("/epics", response_model=List[Epic])
 def get_epics(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     """Get all epics."""
-    epics = db.query(Epic).offset(skip).limit(limit).all()
+    epics = db.query(EpicModel).offset(skip).limit(limit).all()
     return epics
 
 
@@ -33,7 +33,7 @@ def get_epic(epic_id: int, db: Session = Depends(get_db)):
 @router.post("/epics", response_model=Epic, status_code=status.HTTP_201_CREATED)
 def create_epic(epic: EpicCreate, db: Session = Depends(get_db)):
     """Create a new epic."""
-    db_epic = Epic(**epic.model_dump())
+    db_epic = EpicModel(**epic.model_dump())
     db.add(db_epic)
     db.commit()
     db.refresh(db_epic)
@@ -43,7 +43,7 @@ def create_epic(epic: EpicCreate, db: Session = Depends(get_db)):
 @router.put("/epics/{epic_id}", response_model=Epic)
 def update_epic(epic_id: int, epic_update: EpicUpdate, db: Session = Depends(get_db)):
     """Update an epic."""
-    epic = db.query(Epic).filter(Epic.id == epic_id).first()
+    epic = db.query(EpicModel).filter(EpicModel.id == epic_id).first()
     if not epic:
         raise HTTPException(status_code=404, detail="Epic not found")
     
@@ -59,7 +59,7 @@ def update_epic(epic_id: int, epic_update: EpicUpdate, db: Session = Depends(get
 @router.delete("/epics/{epic_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_epic(epic_id: int, db: Session = Depends(get_db)):
     """Delete an epic."""
-    epic = db.query(Epic).filter(Epic.id == epic_id).first()
+    epic = db.query(EpicModel).filter(EpicModel.id == epic_id).first()
     if not epic:
         raise HTTPException(status_code=404, detail="Epic not found")
     
@@ -79,14 +79,14 @@ def get_backlog_items(
     db: Session = Depends(get_db)
 ):
     """Get all backlog items with optional filtering."""
-    query = db.query(BacklogItem)
+    query = db.query(BacklogItemModel)
     
     if status:
-        query = query.filter(BacklogItem.status == status)
+        query = query.filter(BacklogItemModel.status == status)
     if sprint_id is not None:
-        query = query.filter(BacklogItem.sprint_id == sprint_id)
+        query = query.filter(BacklogItemModel.sprint_id == sprint_id)
     if epic_id is not None:
-        query = query.filter(BacklogItem.epic_id == epic_id)
+        query = query.filter(BacklogItemModel.epic_id == epic_id)
     
     items = query.offset(skip).limit(limit).all()
     return items
@@ -104,7 +104,7 @@ def get_backlog_item(item_id: int, db: Session = Depends(get_db)):
 @router.post("/items", response_model=BacklogItem, status_code=status.HTTP_201_CREATED)
 def create_backlog_item(item: BacklogItemCreate, db: Session = Depends(get_db)):
     """Create a new backlog item."""
-    db_item = BacklogItem(**item.model_dump())
+    db_item = BacklogItemModel(**item.model_dump())
     db.add(db_item)
     db.commit()
     db.refresh(db_item)
@@ -114,7 +114,7 @@ def create_backlog_item(item: BacklogItemCreate, db: Session = Depends(get_db)):
 @router.put("/items/{item_id}", response_model=BacklogItem)
 def update_backlog_item(item_id: int, item_update: BacklogItemUpdate, db: Session = Depends(get_db)):
     """Update a backlog item."""
-    item = db.query(BacklogItem).filter(BacklogItem.id == item_id).first()
+    item = db.query(BacklogItemModel).filter(BacklogItemModel.id == item_id).first()
     if not item:
         raise HTTPException(status_code=404, detail="Backlog item not found")
     
@@ -130,7 +130,7 @@ def update_backlog_item(item_id: int, item_update: BacklogItemUpdate, db: Sessio
 @router.delete("/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_backlog_item(item_id: int, db: Session = Depends(get_db)):
     """Delete a backlog item."""
-    item = db.query(BacklogItem).filter(BacklogItem.id == item_id).first()
+    item = db.query(BacklogItemModel).filter(BacklogItemModel.id == item_id).first()
     if not item:
         raise HTTPException(status_code=404, detail="Backlog item not found")
     
