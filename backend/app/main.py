@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.db.database import Base, engine
-from app.routers import auth, upload, score, rag, dashboard, alerts, reports
+from app.routers import auth, upload, score, rag, dashboard, alerts, reports, sprints, backlog, tickets
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -45,6 +45,9 @@ app.include_router(rag.router, prefix="/rag", tags=["RAG"])
 app.include_router(dashboard.router, prefix="/dashboard", tags=["Dashboard"])
 app.include_router(alerts.router, prefix="/alerts", tags=["Alerts"])
 app.include_router(reports.router, prefix="/reports", tags=["Reports"])
+app.include_router(sprints.router, prefix="/sprints", tags=["Sprints"])
+app.include_router(backlog.router, prefix="/backlog", tags=["Backlog"])
+app.include_router(tickets.router, prefix="/tickets", tags=["Tickets"])
 
 
 @app.get("/")
